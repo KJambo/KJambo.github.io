@@ -1,0 +1,100 @@
+---
+import { ui, url, otherLang, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  /** Path of this page in the other language, if it exists. */
+  altPath?: string;
+}
+
+const { lang, title, description, altPath } = Astro.props;
+const t = ui[lang];
+const fullTitle = title ? `${title} | ${t.siteTitle}` : t.siteTitle;
+const other = otherLang(lang);
+const switchHref = altPath ?? url(`/${other}/`);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description ?? t.tagline} />
+    <meta property="og:title" content={title ?? t.siteTitle} />
+    <meta property="og:description" content={description ?? t.tagline} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@jambostudiodev" />
+    {altPath && <link rel="alternate" hreflang={other} href={new URL(altPath, Astro.site)} />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={url(`/${lang}/`)}>{t.siteTitle}</a>
+      <nav>
+        <a href={url(`/${lang}/`)}>{t.posts}</a>
+        <a href={switchHref} hreflang={other}>{t.other}</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <a href="https://x.com/jambostudiodev">X @jambostudiodev</a>
+      <a href="https://jambostudiodev.itch.io/">itch.io</a>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #faf8f4;
+    --fg: #1f1d1a;
+    --muted: #6b665e;
+    --line: #e4dfd6;
+    --accent: #c2410c;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513;
+      --fg: #ece8e1;
+      --muted: #a39d93;
+      --line: #2e2b27;
+      --accent: #fb923c;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'IBM Plex Sans KR', system-ui, sans-serif;
+    line-height: 1.8;
+    word-break: keep-all;
+  }
+  header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line);
+  }
+  header nav { display: flex; gap: 18px; }
+  .brand { font-family: 'IBM Plex Mono', monospace; font-weight: 500; text-decoration: none; color: var(--fg); }
+  a { color: var(--accent); }
+  header nav a { color: var(--muted); text-decoration: none; }
+  header nav a:hover { color: var(--fg); }
+  main { padding-top: 40px; padding-bottom: 64px; }
+  footer {
+    display: flex; gap: 18px; padding-top: 24px; padding-bottom: 40px;
+    border-top: 1px solid var(--line); font-size: 14px;
+  }
+  footer a { color: var(--muted); }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+</style>

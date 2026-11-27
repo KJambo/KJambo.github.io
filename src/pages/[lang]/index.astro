@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { langs, ui, url, formatDate, type Lang } from '../../i18n';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const posts = (await getCollection('posts', (p) => p.data.lang === lang && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+<Base lang={lang}>
+  <p class="tagline">{t.tagline}</p>
+  {posts.length === 0 && <p class="empty">{t.empty}</p>}
+  <ul class="posts">
+    {posts.map((p) => (
+      <li>
+        <a href={url(`/${lang}/posts/${p.data.key}/`)}>
+          <span class="title">{p.data.title}</span>
+          <span class="meta">{formatDate(p.data.date, lang)}{p.data.draft && ' · draft'}</span>
+          <span class="desc">{p.data.description}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .tagline { color: var(--muted); margin: 0 0 32px; }
+  .empty { color: var(--muted); }
+  .posts { list-style: none; padding: 0; margin: 0; }
+  .posts li { border-bottom: 1px solid var(--line); }
+  .posts a { display: grid; gap: 4px; padding: 20px 0; text-decoration: none; color: var(--fg); }
+  .title { font-size: 20px; font-weight: 700; }
+  .posts a:hover .title { color: var(--accent); }
+  .meta { font-size: 13px; color: var(--muted); }
+  .desc { color: var(--muted); }
+</style>

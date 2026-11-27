@@ -1,0 +1,40 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { ui, url, formatDate, otherLang, type Lang } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const all = await getCollection('posts', (p) => import.meta.env.DEV || !p.data.draft);
+  return all.map((post) => {
+    const twin = all.find((p) => p.data.key === post.data.key && p.data.lang !== post.data.lang);
+    return {
+      params: { lang: post.data.lang, key: post.data.key },
+      props: { post, hasTwin: Boolean(twin) },
+    };
+  });
+}
+
+const { post, hasTwin } = Astro.props;
+const lang = post.data.lang as Lang;
+const t = ui[lang];
+const { Content } = await render(post);
+const altPath = hasTwin ? url(`/${otherLang(lang)}/posts/${post.data.key}/`) : undefined;
+---
+<Base lang={lang} title={post.data.title} description={post.data.description} altPath={altPath}>
+  <article>
+    <p class="meta">{formatDate(post.data.date, lang)}</p>
+    <h1>{post.data.title}</h1>
+    <Content />
+  </article>
+  <p class="back"><a href={url(`/${lang}/`)}>← {t.back}</a></p>
+</Base>
+
+<style>
+  .meta { color: var(--muted); font-size: 14px; margin: 0; }
+  h1 { font-size: 32px; line-height: 1.35; margin: 8px 0 32px; }
+  article :global(h2) { font-size: 22px; margin: 48px 0 12px; }
+  article :global(p) { margin: 0 0 18px; }
+  article :global(img) { display: block; margin: 8px auto 28px; }
+  article :global(hr) { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+  .back { margin-top: 48px; }
+</style>
