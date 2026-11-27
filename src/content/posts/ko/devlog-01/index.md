@@ -4,7 +4,7 @@ description: 웹 개발자가 AI로 3D 게임 캐릭터를 만들어 보며 겪�
 date: 2026-11-27
 lang: ko
 key: devlog-01
-draft: true
+draft: false
 ---
 
 안녕하세요. 저는 웹 개발 경험만 있고, 게임 개발은 해본 적 없는 개발자입니다.
