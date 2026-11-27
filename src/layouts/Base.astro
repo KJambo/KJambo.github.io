@@ -24,6 +24,17 @@ const switchHref = altPath ?? url(`/${other}/`);
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="icon" type="image/png" sizes="32x32" href={url('/favicon-32.png')} />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    {import.meta.env.PROD && (
+      <>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-76LX31X0D1"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-76LX31X0D1');
+        </script>
+      </>
+    )}
     <meta name="description" content={description ?? t.tagline} />
     <meta property="og:title" content={title ?? t.siteTitle} />
     <meta property="og:description" content={description ?? t.tagline} />
