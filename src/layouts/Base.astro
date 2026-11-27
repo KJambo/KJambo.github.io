@@ -21,6 +21,9 @@ const switchHref = altPath ?? url(`/${other}/`);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="icon" type="image/png" sizes="32x32" href={url('/favicon-32.png')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <meta name="description" content={description ?? t.tagline} />
     <meta property="og:title" content={title ?? t.siteTitle} />
     <meta property="og:description" content={description ?? t.tagline} />
